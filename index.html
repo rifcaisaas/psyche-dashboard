@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONTINUUM PSYCHE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* === RESET & BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --accent: #7C3AED;
+    --accent-hover: #6D28D9;
+    --accent-rgb: 124, 58, 237;
+    --accent-glow: rgba(124, 58, 237, 0.15);
+    --bg: #0f1117;
+    --bg-card: #161B22;
+    --bg-card-hover: #1C2128;
+    --bg-input: #0D1117;
+    --text: #E6EDF3;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6B7280;
+    --border: #21262D;
+    --border-light: #30363D;
+    --border-medium: #3D444D;
+    --danger: #D97B7B;
+    --success: #4A7C59;
+    --success-light: #5B9A6B;
+    --warning: #E5B45A;
+    --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px;
+    --transition: 0.2s ease;
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 56px;
+    --header-height: 56px;
+    /* Axis colors */
+    --axis-identity: #8B5CF6;
+    --axis-consciousness: #06B6D4;
+    --axis-energy: #F59E0B;
+    --axis-direction: #10B981;
+    /* Spiral colors */
+    --sp-beige: #D2B48C; --sp-purple: #9333EA; --sp-red: #DC2626; --sp-blue: #2563EB;
+    --sp-orange: #F59E0B; --sp-green: #059669; --sp-yellow: #EAB308; --sp-turquoise: #0D9488;
+}
+
+html { font-size: 13px; line-height: 1.5; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+.screen { display: none; height: 100vh; }
+.screen.active { display: flex; }
+
+/* === AUTH === */
+#screenAuth { align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, rgba(124,58,237,0.08) 0%, transparent 60%), var(--bg); }
+.auth-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 40px; width: 460px; max-width: 90vw; text-align: center; }
+.auth-box h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+.auth-box p { color: var(--text-secondary); margin-bottom: 24px; font-size: 0.9rem; }
+.auth-box .auth-logo { width: 56px; height: 56px; margin: 0 auto 16px; color: var(--accent); }
+.form-group { margin-bottom: 16px; text-align: left; }
+.form-label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input, .form-textarea, .form-select { width: 100%; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; transition: border-color var(--transition); }
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text-muted); }
+.form-textarea { min-height: 100px; resize: vertical; }
+.auth-error { color: var(--danger); font-size: 0.8rem; margin-bottom: 12px; display: none; }
+
+/* === BUTTONS === */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border: none; border-radius: var(--radius-md); font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all var(--transition); line-height: 1; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--accent); color: #fff; width: 100%; justify-content: center; padding: 12px 20px; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: rgba(255,255,255,0.1); }
+.btn-danger { background: rgba(217,123,123,0.15); color: var(--danger); border: 1px solid rgba(217,123,123,0.3); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn-icon { padding: 6px; background: transparent; border: none; color: var(--text-secondary); cursor: pointer; border-radius: var(--radius-sm); transition: all var(--transition); display: inline-flex; align-items: center; }
+.btn-icon:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.btn-icon svg { width: 16px; height: 16px; }
+
+/* === SIDEBAR === */
+.sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); height: 100vh; background: linear-gradient(180deg, #150d24 0%, #110a1e 50%, #0f1117 100%); border-right: 1px solid var(--border); display: flex; flex-direction: column; transition: width 0.3s ease, min-width 0.3s ease; overflow: hidden; z-index: 100; }
+.sidebar.collapsed { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); }
+.sb-brand { padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); min-height: 60px; cursor: pointer; }
+.sb-brand svg { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
+.sb-brand-text { white-space: nowrap; overflow: hidden; }
+.sb-brand-name { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
+.sb-brand-sub { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.sidebar.collapsed .sb-brand-text { opacity: 0; width: 0; }
+.sidebar.collapsed .sb-brand { justify-content: center; padding: 16px 0; }
+.sb-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+.sb-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition); color: var(--text-secondary); position: relative; white-space: nowrap; margin-bottom: 2px; }
+.sb-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.sb-item.active { background: var(--accent-glow); color: var(--accent); font-weight: 500; }
+.sb-item.active::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: var(--accent); border-radius: 3px 0 0 3px; }
+.sb-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.sb-item-label { font-size: 0.9rem; }
+.sidebar.collapsed .sb-item-label { opacity: 0; width: 0; }
+.sidebar.collapsed .sb-item { justify-content: center; padding: 10px 0; }
+.sb-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 8px 12px; }
+.sb-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+.sb-footer .sb-item { color: var(--text-muted); }
+
+/* === MAIN === */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.header { height: var(--header-height); min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid var(--border); background: rgba(15,17,23,0.8); backdrop-filter: blur(8px); }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-left h2 { font-size: 1.1rem; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.header-sync { font-size: 0.75rem; color: var(--text-muted); }
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* === STATS === */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; align-items: flex-start; gap: 16px; }
+.stat-icon { width: 40px; height: 40px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-icon svg { width: 20px; height: 20px; }
+.stat-icon.purple { background: rgba(124,58,237,0.15); color: var(--accent); }
+.stat-icon.cyan { background: rgba(6,182,212,0.15); color: var(--axis-consciousness); }
+.stat-icon.amber { background: rgba(245,158,11,0.15); color: var(--axis-energy); }
+.stat-icon.emerald { background: rgba(16,185,129,0.15); color: var(--axis-direction); }
+.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.stat-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* === CARDS === */
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; transition: all var(--transition); }
+.card:hover { border-color: var(--border-light); }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-header h3 { font-size: 1rem; font-weight: 600; }
+
+/* === ANALYSIS CARD === */
+.analysis-hero { background: linear-gradient(135deg, rgba(124,58,237,0.1) 0%, rgba(124,58,237,0.03) 100%); border: 1px solid rgba(124,58,237,0.2); border-radius: var(--radius-xl); padding: 28px; margin-bottom: 24px; text-align: center; }
+.analysis-hero h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+.analysis-hero p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; max-width: 600px; margin: 0 auto; }
+.analysis-hero .archetype-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: rgba(124,58,237,0.2); border-radius: 24px; font-size: 1.1rem; font-weight: 600; color: var(--accent); margin-bottom: 16px; }
+
+/* === FRAMEWORK CARDS === */
+.fw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.fw-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+.fw-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fw-card-header svg { width: 20px; height: 20px; }
+.fw-card-header h4 { font-size: 0.85rem; font-weight: 600; }
+.fw-card-value { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+.fw-card-sub { font-size: 0.8rem; color: var(--text-secondary); }
+.fw-score-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.fw-score-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* === RADAR CHART === */
+.radar-container { display: flex; justify-content: center; margin: 24px 0; }
+.radar-canvas { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+
+/* === BADGE === */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* === FILTER BUTTONS === */
+.filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-btn { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; background: rgba(255,255,255,0.04); color: var(--text-secondary); border: 1px solid var(--border); cursor: pointer; transition: all var(--transition); font-family: 'Inter', sans-serif; }
+.filter-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+.filter-btn.active { background: var(--accent-glow); color: var(--accent); border-color: rgba(124,58,237,0.3); }
+
+/* === SETTINGS === */
+.settings-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.settings-section h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.settings-section h4 svg { width: 16px; height: 16px; color: var(--accent); }
+.settings-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.settings-row:last-child { border-bottom: none; }
+
+/* === SPIRAL VIZ === */
+.spiral-bars { display: flex; flex-direction: column; gap: 6px; }
+.spiral-bar { display: flex; align-items: center; gap: 12px; }
+.spiral-bar-label { width: 80px; font-size: 0.8rem; font-weight: 500; text-align: right; }
+.spiral-bar-track { flex: 1; height: 28px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); overflow: hidden; }
+.spiral-bar-fill { height: 100%; border-radius: var(--radius-sm); transition: width 0.6s ease; display: flex; align-items: center; padding-left: 8px; font-size: 0.7rem; font-weight: 600; color: #000; }
+.spiral-bar.dominant { border: 1px solid; border-radius: var(--radius-md); padding: 2px; }
+
+/* === MASLOW PYRAMID === */
+.maslow-pyramid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.maslow-level { text-align: center; padding: 8px 4px; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); border-radius: var(--radius-sm); transition: all var(--transition); }
+.maslow-level.active { color: #fff; font-weight: 600; }
+
+/* === HERO JOURNEY CIRCLE === */
+.journey-circle { position: relative; width: 320px; height: 320px; margin: 0 auto; }
+.journey-stage { position: absolute; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 600; border: 2px solid var(--border); background: var(--bg-card); color: var(--text-muted); transition: all var(--transition); }
+.journey-stage.current { border-color: var(--accent); background: var(--accent); color: #fff; width: 44px; height: 44px; font-size: 0.75rem; box-shadow: 0 0 20px rgba(124,58,237,0.4); }
+.journey-stage.past { border-color: var(--accent); background: rgba(124,58,237,0.2); color: var(--accent); }
+
+/* === IKIGAI CIRCLES === */
+.ikigai-container { position: relative; width: 320px; height: 320px; margin: 0 auto; }
+.ikigai-circle { position: absolute; width: 180px; height: 180px; border-radius: 50%; opacity: 0.25; transition: opacity var(--transition); }
+.ikigai-circle:hover { opacity: 0.4; }
+.ikigai-label { position: absolute; font-size: 0.7rem; font-weight: 600; text-align: center; }
+.ikigai-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+
+/* === TOAST === */
+.toast-container { position: fixed; top: 16px; right: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 12px 20px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 8px; animation: toastIn 0.3s ease; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+.toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+.toast-success { background: #1a3a2a; border: 1px solid var(--success); color: var(--success-light); }
+.toast-error { background: #3a1a1a; border: 1px solid var(--danger); color: var(--danger); }
+.toast-info { background: #1a1a3a; border: 1px solid #6366f1; color: #818CF8; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+
+/* === MODAL === */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay.active { display: flex; }
+.modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-xl); width: 500px; max-width: 90vw; max-height: 80vh; overflow-y: auto; }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 1.05rem; font-weight: 600; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* === LOADING === */
+.skeleton { background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-md); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.loading-spinner { display: inline-flex; animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.analyze-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-md); font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+.analyze-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* === EMPTY === */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state h4 { font-size: 1rem; color: var(--text-secondary); margin-bottom: 8px; }
+
+/* === EVIDENCE === */
+.evidence-list { font-size: 0.8rem; color: var(--text-secondary); }
+.evidence-item { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; gap: 8px; }
+.evidence-item:last-child { border-bottom: none; }
+.evidence-item::before { content: '\2022'; color: var(--accent); flex-shrink: 0; }
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .sidebar { position: fixed; left: 0; top: 0; z-index: 200; transform: translateX(-100%); }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .content { padding: 16px; }
+    .stats-grid, .fw-grid { grid-template-columns: 1fr; }
+    .journey-circle { width: 260px; height: 260px; }
+    .ikigai-container { width: 260px; height: 260px; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="screenAuth" class="screen active">
+    <div class="auth-box">
+        <div class="auth-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </div>
+        <h1>CONTINUUM PSYCHE</h1>
+        <p>Analiza psihologica a conversatiilor tale OMI prin 14 framework-uri</p>
+        <div class="form-group">
+            <label class="form-label">Cheia OMI Developer API</label>
+            <input type="text" class="form-input" id="authOmiKey" placeholder="omi_dev_xxxxxxxx" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Cheia Anthropic API (Claude)</label>
+            <input type="text" class="form-input" id="authClaudeKey" placeholder="sk-ant-xxxxxxxx" autocomplete="off">
+        </div>
+        <div class="auth-error" id="authError"></div>
+        <button class="btn btn-primary" onclick="loginPsyche()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Conectare
+        </button>
+    </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="screenApp" class="screen">
+    <aside class="sidebar" id="sidebarEl">
+        <div class="sb-brand" onclick="toggleSidebar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            <div class="sb-brand-text">
+                <div class="sb-brand-name">PSYCHE</div>
+                <div class="sb-brand-sub">Continuum</div>
+            </div>
+        </div>
+        <nav class="sb-nav" id="navMenu"></nav>
+        <div class="sb-footer">
+            <div class="sb-item" onclick="logoutPsyche()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span class="sb-item-label">Deconectare</span>
+            </div>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="header">
+            <div class="header-left"><h2 id="pageTitle">Azi</h2></div>
+            <div class="header-right">
+                <span class="header-sync" id="syncTime"></span>
+                <button class="btn-icon" onclick="refreshOmiData()" title="Reincarca date OMI">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
+            </div>
+        </header>
+        <div class="content" id="contentArea"></div>
+    </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================
+   CONTINUUM PSYCHE — JavaScript
+   ============================================ */
+
+// ==================== ICONS ====================
+var IC = {
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    trendUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    lineChart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    alertCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
+    database: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+};
+
+// ==================== STATE ====================
+var STATE = {
+    omiKey: null,
+    claudeKey: null,
+    currentPage: 'azi',
+    conversations: [],
+    cacheTs: { conversations: 0 },
+    analyses: {},
+    analysisCacheTs: {},
+    selectedPeriod: 'day',
+    analysisLoading: false,
+    sidebarCollapsed: false,
+    lastSync: null,
+};
+
+var IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+var CACHE_TTL_OMI = 300000;
+var CACHE_TTL_ANALYSIS = { day: 21600000, week: 86400000, month: 259200000, quarter: 604800000, year: 2592000000 };
+
+// ==================== UTILS ====================
+function esc(s) { if (!s) return ''; var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function truncate(s, n) { return !s ? '' : s.length > n ? s.substring(0, n) + '...' : s; }
+function formatDate(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString('ro-RO', {day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}); }
+function formatRelative(iso) { if (!iso) return ''; var diff = Date.now() - new Date(iso).getTime(); if (diff < 60000) return 'acum'; if (diff < 3600000) return Math.floor(diff/60000)+' min'; if (diff < 86400000) return Math.floor(diff/3600000)+' ore'; return Math.floor(diff/86400000)+' zile'; }
+function todayKey() { return new Date().toISOString().slice(0,10); }
+function weekKey(d) { d = d || new Date(); var jan1 = new Date(d.getFullYear(),0,1); var wn = Math.ceil(((d - jan1)/86400000 + jan1.getDay()+1)/7); return d.getFullYear()+'-W'+(wn<10?'0':'')+wn; }
+function monthKey(d) { d = d || new Date(); return d.toISOString().slice(0,7); }
+function quarterKey(d) { d = d || new Date(); return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1); }
+function yearKey(d) { d = d || new Date(); return ''+d.getFullYear(); }
+
+function getPeriodKey(period) {
+    switch(period) { case 'day': return todayKey(); case 'week': return weekKey(); case 'month': return monthKey(); case 'quarter': return quarterKey(); case 'year': return yearKey(); }
+    return todayKey();
+}
+
+function getConversationsForPeriod(period) {
+    var key = getPeriodKey(period);
+    return STATE.conversations.filter(function(c) {
+        var d = new Date(c.created_at);
+        switch(period) {
+            case 'day': return c.created_at && c.created_at.slice(0,10) === key;
+            case 'week': return weekKey(d) === key;
+            case 'month': return c.created_at && c.created_at.slice(0,7) === key;
+            case 'quarter': return quarterKey(d) === key;
+            case 'year': return yearKey(d) === key;
+        }
+        return false;
+    });
+}
+
+// ==================== TOAST ====================
+function showToast(msg, type) {
+    type = type || 'info';
+    var icons = { success: IC.checkCircle, error: IC.alertCircle, info: IC.info };
+    var el = document.createElement('div');
+    el.className = 'toast toast-' + type;
+    el.innerHTML = (icons[type]||'') + ' ' + esc(msg);
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(function() { el.style.opacity='0'; setTimeout(function(){el.remove();},300); }, 3000);
+}
+function showScreen(id) { document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');}); document.getElementById(id).classList.add('active'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+// ==================== OMI API ====================
+function omiUrl(endpoint) { return IS_LOCAL ? '/api/omi/v1/dev/user' + endpoint : '/omi-api/v1/dev/user' + endpoint; }
+
+async function fetchOmiConversations() {
+    try {
+        var resp = await fetch(omiUrl('/conversations?limit=500'), { headers: { 'Authorization': 'Bearer ' + STATE.omiKey } });
+        if (!resp.ok) throw new Error('OMI API ' + resp.status);
+        STATE.conversations = await resp.json();
+        STATE.cacheTs.conversations = Date.now();
+        saveCache();
+    } catch(e) { showToast('Eroare OMI: ' + e.message, 'error'); }
+}
+
+async function refreshOmiData() {
+    showToast('Se incarca date OMI...', 'info');
+    await fetchOmiConversations();
+    STATE.lastSync = Date.now();
+    showToast('Date OMI incarcate: ' + STATE.conversations.length + ' conversatii', 'success');
+    render();
+}
+
+// ==================== CLAUDE API ====================
+function claudeUrl() { return IS_LOCAL ? '/api/claude/v1/messages' : '/claude-api/v1/messages'; }
+
+async function analyzeWithClaude(period) {
+    var convs = getConversationsForPeriod(period);
+    if (!convs.length) { showToast('Nicio conversatie pentru aceasta perioada', 'error'); return; }
+    if (!STATE.claudeKey) { showToast('Introdu cheia Anthropic API in Setari', 'error'); return; }
+
+    STATE.analysisLoading = true;
+    render();
+
+    var summaries = convs.map(function(c) {
+        var s = c.structured || {};
+        return { title: s.title || '', overview: s.overview || '', category: s.category || '', date: c.created_at ? c.created_at.slice(0,10) : '' };
+    });
+
+    var model = (period === 'day' || period === 'week') ? 'claude-sonnet-4-6' : 'claude-opus-4-6';
+    var periodLabel = { day: 'ziua de azi', week: 'saptamana curenta', month: 'luna curenta', quarter: 'trimestrul curent', year: 'anul curent' }[period];
+
+    var systemPrompt = SYSTEM_PROMPT;
+    var userPrompt = 'Analizeaza aceste ' + summaries.length + ' conversatii din ' + periodLabel + ':\n\n' + JSON.stringify(summaries, null, 1) + '\n\nReturneaza DOAR JSON valid conform structurii cerute. Fara text inainte sau dupa JSON.';
+
+    try {
+        var resp = await fetch(claudeUrl(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-api-key': STATE.claudeKey, 'anthropic-version': '2023-06-01' },
+            body: JSON.stringify({ model: model, max_tokens: 4096, system: systemPrompt, messages: [{ role: 'user', content: userPrompt }] })
+        });
+        if (!resp.ok) { var err = await resp.text(); throw new Error('Claude API ' + resp.status + ': ' + err); }
+        var result = await resp.json();
+        var text = result.content && result.content[0] ? result.content[0].text : '';
+        // Extract JSON from response
+        var jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Claude nu a returnat JSON valid');
+        var analysis = JSON.parse(jsonMatch[0]);
+        var key = period + '_' + getPeriodKey(period);
+        STATE.analyses[key] = analysis;
+        STATE.analysisCacheTs[key] = Date.now();
+        saveAnalysisCache();
+        showToast('Analiza completa!', 'success');
+    } catch(e) {
+        showToast('Eroare analiza: ' + e.message, 'error');
+    }
+    STATE.analysisLoading = false;
+    render();
+}
+
+// ==================== PROMPT ====================
+var SYSTEM_PROMPT = 'Esti PSYCHE, un analist psihologic expert. Analizezi conversatii prin 14 framework-uri psihologice simultan.\n\nRETURNEAZA DOAR JSON VALID cu aceasta structura exacta:\n\n{\n  "identity": {\n    "jung": { "dominant": "archetype_name", "score": 0.0-1.0, "secondary": "name", "interpretation": "..." },\n    "pearson": { "archetype": "name", "stage": "stage_name", "score": 0.0-1.0 },\n    "mbti": { "type": "XXXX", "confidence": 0.0-1.0, "dominant_function": "..." },\n    "humanDesign": { "type": "Generator/Manifestor/Projector/Reflector/ManifestingGenerator", "strategy": "...", "score": 0.0-1.0 }\n  },\n  "consciousness": {\n    "spiral": { "dominant": "level_name", "color": "hex_color", "score": 0.0-1.0, "secondary": "name", "evidence": ["..."] },\n    "maslow": { "level": "name", "score": 0.0-1.0, "unmet": "unmet_need" },\n    "kegan": { "stage": 1-5, "label": "stage_name", "evidence": ["..."] }\n  },\n  "energy": {\n    "polyvagal": { "state": "Ventral Vagal/Sympathetic/Dorsal Vagal", "score": 0.0-1.0, "interpretation": "..." },\n    "kahneman": { "system1": 0.0-1.0, "system2": 0.0-1.0, "dominant": "System 1/System 2" },\n    "flow": { "state": "Flow/Anxiety/Boredom/Arousal/Control/Relaxation/Apathy/Worry", "score": 0.0-1.0, "conditions": "..." }\n  },\n  "direction": {\n    "campbell": { "stage": 1-12, "label": "stage_name", "evidence": ["..."], "nextStage": "next_stage_name" },\n    "lifeCircle": { "phase": "phase_name", "focus": "focus_area", "score": 0.0-1.0 },\n    "ikigai": { "love": 0-100, "skill": 0-100, "payment": 0-100, "worldNeed": 0-100, "overlap": "area_name" },\n    "stoicism": { "controlled": ["..."], "uncontrolled": ["..."], "virtue": "Wisdom/Courage/Justice/Temperance", "insight": "..." }\n  },\n  "synthesis": "Paragraf cu interpretarea generala",\n  "axisScores": { "identity": 0-100, "consciousness": 0-100, "energy": 0-100, "direction": 0-100 }\n}\n\nFRAMEWORK-URI:\n\nIDENTITATE:\n- Jung: 12 arhetipuri (Hero, Sage, Explorer, Creator, Ruler, Caregiver, Magician, Lover, Jester, Innocent, Orphan, Outlaw)\n- Pearson: 12 arhetipuri cu stadii de dezvoltare\n- MBTI: 16 tipuri de personalitate\n- Human Design: 5 tipuri energetice\n\nCONSTIINTA:\n- Spirala Dinamica: Beige(supravietuire), Purple(tribal), Red(putere), Blue(ordine), Orange(realizare), Green(comunitate), Yellow(integral), Turquoise(holistic)\n- Maslow: Fiziologic, Siguranta, Apartenenta, Stima, Auto-actualizare, Transcendenta\n- Kegan: 5 stadii de dezvoltare ego\n\nENERGIE:\n- Polivagal: Ventral Vagal(siguranta), Simpatic(lupta/fuga), Dorsal Vagal(inghetare)\n- Kahneman: Sistem 1(rapid,intuitiv) vs Sistem 2(lent,analitic)\n- Flow: 8 stari (Csikszentmihalyi)\n\nDIRECTIE:\n- Campbell: 12 etape Hero\'s Journey\n- Life Circle: faze de viata\n- Ikigai: 4 cercuri (Ce iubesti, Ce stii, Ce plateste, Ce are nevoie lumea)\n- Stoicism: Dicotomia controlului + 4 virtuti (Intelepciune, Curaj, Dreptate, Cumpatare)\n\nAnalizeaza in romana. Fii specific si bazeaza-te pe dovezi din conversatii.';
+
+// ==================== CACHE ====================
+function saveCache() {
+    try {
+        localStorage.setItem('psyche_conversations', JSON.stringify(STATE.conversations));
+        localStorage.setItem('psyche_cache_ts', JSON.stringify(STATE.cacheTs));
+    } catch(e) {}
+}
+function saveAnalysisCache() {
+    try {
+        localStorage.setItem('psyche_analyses', JSON.stringify(STATE.analyses));
+        localStorage.setItem('psyche_analysis_ts', JSON.stringify(STATE.analysisCacheTs));
+    } catch(e) {}
+}
+function loadCache() {
+    try {
+        var c = localStorage.getItem('psyche_conversations'); if (c) STATE.conversations = JSON.parse(c);
+        var ts = localStorage.getItem('psyche_cache_ts'); if (ts) STATE.cacheTs = JSON.parse(ts);
+        var a = localStorage.getItem('psyche_analyses'); if (a) STATE.analyses = JSON.parse(a);
+        var ats = localStorage.getItem('psyche_analysis_ts'); if (ats) STATE.analysisCacheTs = JSON.parse(ats);
+    } catch(e) {}
+}
+
+// ==================== AUTH ====================
+async function loginPsyche() {
+    var omiKey = document.getElementById('authOmiKey').value.trim();
+    var claudeKey = document.getElementById('authClaudeKey').value.trim();
+    if (!omiKey || !claudeKey) { document.getElementById('authError').style.display = 'block'; document.getElementById('authError').textContent = 'Ambele chei sunt necesare'; return; }
+    document.getElementById('authError').style.display = 'none';
+    try {
+        var resp = await fetch(omiUrl('/conversations?limit=1'), { headers: { 'Authorization': 'Bearer ' + omiKey } });
+        if (!resp.ok) throw new Error('Cheia OMI invalida');
+        STATE.omiKey = omiKey; STATE.claudeKey = claudeKey;
+        localStorage.setItem('psyche_omi_key', omiKey);
+        localStorage.setItem('psyche_claude_key', claudeKey);
+        showScreen('screenApp');
+        buildMenu();
+        await refreshOmiData();
+    } catch(e) {
+        document.getElementById('authError').style.display = 'block';
+        document.getElementById('authError').textContent = e.message;
+    }
+}
+
+function logoutPsyche() {
+    if (!confirm('Sigur?')) return;
+    localStorage.removeItem('psyche_omi_key'); localStorage.removeItem('psyche_claude_key');
+    STATE.omiKey = null; STATE.claudeKey = null; STATE.currentPage = 'azi';
+    showScreen('screenAuth');
+}
+
+// ==================== NAVIGATION ====================
+function navigate(page) { STATE.currentPage = page; buildMenu(); render(); document.getElementById('contentArea').scrollTop = 0; }
+function toggleSidebar() { STATE.sidebarCollapsed = !STATE.sidebarCollapsed; document.getElementById('sidebarEl').classList.toggle('collapsed'); }
+
+function buildMenu() {
+    var items = [
+        { id: 'azi', label: 'Azi', icon: IC.sun },
+        { id: 'radar', label: 'Radar', icon: IC.target },
+        { id: 'arhetipuri', label: 'Arhetipuri', icon: IC.users },
+        { id: 'spirala', label: 'Spirala', icon: IC.trendUp },
+        { id: 'calatoria', label: 'Calatoria', icon: IC.map },
+        { id: 'ikigai', label: 'Ikigai', icon: IC.heart },
+        { id: 'stoic', label: 'Stoic', icon: IC.shield },
+        { id: 'evolutie', label: 'Evolutie', icon: IC.lineChart },
+        { id: 'setari', label: 'Setari', icon: IC.settings },
+    ];
+    var html = '';
+    items.forEach(function(item) {
+        html += '<div class="sb-item' + (STATE.currentPage === item.id ? ' active' : '') + '" onclick="navigate(\'' + item.id + '\')">' + item.icon + '<span class="sb-item-label">' + item.label + '</span></div>';
+    });
+    document.getElementById('navMenu').innerHTML = html;
+}
+
+// ==================== RENDER ====================
+function render() {
+    var titles = { azi:'Azi',radar:'Radar',arhetipuri:'Arhetipuri',spirala:'Spirala Dinamica',calatoria:'Calatoria Eroului',ikigai:'Ikigai',stoic:'Stoic',evolutie:'Evolutie',setari:'Setari' };
+    document.getElementById('pageTitle').textContent = titles[STATE.currentPage] || '';
+    var el = document.getElementById('contentArea');
+    switch(STATE.currentPage) {
+        case 'azi': el.innerHTML = renderAzi(); break;
+        case 'radar': el.innerHTML = renderRadar(); break;
+        case 'arhetipuri': el.innerHTML = renderArhetipuri(); break;
+        case 'spirala': el.innerHTML = renderSpirala(); break;
+        case 'calatoria': el.innerHTML = renderCalatoria(); break;
+        case 'ikigai': el.innerHTML = renderIkigai(); break;
+        case 'stoic': el.innerHTML = renderStoic(); break;
+        case 'evolutie': el.innerHTML = renderEvolutie(); break;
+        case 'setari': el.innerHTML = renderSetari(); break;
+        default: el.innerHTML = renderAzi();
+    }
+    if (STATE.currentPage === 'radar') drawRadarChart();
+}
+
+// ==================== HELPER: Get analysis ====================
+function getAnalysis(period) {
+    var key = period + '_' + getPeriodKey(period);
+    return STATE.analyses[key] || null;
+}
+
+function renderAnalyzeButton(period) {
+    if (STATE.analysisLoading) return '<div style="text-align:center;padding:24px"><span class="loading-spinner">' + IC.refresh + '</span> Se analizeaza...</div>';
+    var convs = getConversationsForPeriod(period);
+    return '<div style="text-align:center;padding:24px"><p style="color:var(--text-secondary);margin-bottom:16px">' + convs.length + ' conversatii disponibile pentru analiza</p><button class="analyze-btn" onclick="analyzeWithClaude(\'' + period + '\')">' + IC.zap + ' Analizeaza</button></div>';
+}
+
+// ==================== PAGE: AZI ====================
+function renderAzi() {
+    var a = getAnalysis('day');
+    var convs = getConversationsForPeriod('day');
+    var html = '';
+
+    if (!a) {
+        html += '<div class="analysis-hero"><h2>Analiza Zilnica</h2><p>Apasa butonul pentru a analiza cele ' + convs.length + ' conversatii de azi prin 14 framework-uri psihologice</p></div>';
+        html += renderAnalyzeButton('day');
+        if (convs.length) {
+            html += '<div class="section-header"><h3>Conversatiile de azi (' + convs.length + ')</h3></div>';
+            convs.forEach(function(c) {
+                var s = c.structured || {};
+                html += '<div class="card" style="margin-bottom:8px"><strong>' + esc(s.title||'') + '</strong><div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">' + esc(truncate(s.overview||'',120)) + '</div></div>';
+            });
+        }
+        return html;
+    }
+
+    // Has analysis
+    var identity = a.identity || {};
+    var consciousness = a.consciousness || {};
+    var energy = a.energy || {};
+    var direction = a.direction || {};
+    var scores = a.axisScores || {};
+
+    // Hero card
+    var jung = identity.jung || {};
+    html += '<div class="analysis-hero"><div class="archetype-badge">' + IC.brain + ' ' + esc(jung.dominant || 'N/A') + '</div>';
+    html += '<h2>Ziua ta: ' + esc(jung.dominant || '') + '</h2>';
+    html += '<p>' + esc(a.synthesis || '') + '</p></div>';
+
+    // 4 axis scores
+    html += '<div class="stats-grid">';
+    html += '<div class="stat-card"><div class="stat-icon purple">' + IC.users + '</div><div><div class="stat-value">' + (scores.identity||0) + '</div><div class="stat-label">Identitate</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon cyan">' + IC.brain + '</div><div><div class="stat-value">' + (scores.consciousness||0) + '</div><div class="stat-label">Constiinta</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon amber">' + IC.zap + '</div><div><div class="stat-value">' + (scores.energy||0) + '</div><div class="stat-label">Energie</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon emerald">' + IC.map + '</div><div><div class="stat-value">' + (scores.direction||0) + '</div><div class="stat-label">Directie</div></div></div>';
+    html += '</div>';
+
+    // Framework cards
+    html += '<div class="fw-grid">';
+    // Jung
+    html += fwCard('Jung', IC.users, 'var(--axis-identity)', jung.dominant, jung.interpretation || 'Scor: ' + Math.round((jung.score||0)*100) + '%', jung.score);
+    // Spiral
+    var spiral = consciousness.spiral || {};
+    html += fwCard('Spirala', IC.trendUp, spiral.color || 'var(--axis-consciousness)', spiral.dominant, (spiral.evidence||[]).join('. '), spiral.score);
+    // Polyvagal
+    var pv = energy.polyvagal || {};
+    var pvColor = pv.state === 'Ventral Vagal' ? 'var(--success-light)' : pv.state === 'Sympathetic' ? 'var(--warning)' : 'var(--danger)';
+    html += fwCard('Polivagal', IC.zap, pvColor, pv.state, pv.interpretation || '', pv.score);
+    // Kahneman
+    var kah = energy.kahneman || {};
+    html += fwCard('Kahneman', IC.brain, 'var(--axis-energy)', kah.dominant, 'S1: ' + Math.round((kah.system1||0)*100) + '% / S2: ' + Math.round((kah.system2||0)*100) + '%', kah.system2);
+    // Campbell
+    var camp = direction.campbell || {};
+    html += fwCard('Hero Journey', IC.map, 'var(--axis-direction)', 'Etapa ' + (camp.stage||'?') + ': ' + (camp.label||''), 'Urmatoare: ' + (camp.nextStage||''), (camp.stage||1)/12);
+    // Stoic
+    var stoic = direction.stoicism || {};
+    html += fwCard('Stoicism', IC.shield, 'var(--axis-direction)', stoic.virtue, stoic.insight || '', 0.8);
+    html += '</div>';
+
+    // Re-analyze button
+    html += '<div style="text-align:center;margin-top:16px"><button class="btn btn-secondary btn-sm" onclick="analyzeWithClaude(\'day\')">' + IC.refresh + ' Re-analizeaza</button></div>';
+    return html;
+}
+
+function fwCard(name, icon, color, value, sub, score) {
+    var pct = Math.round((score || 0) * 100);
+    return '<div class="fw-card"><div class="fw-card-header" style="color:' + color + '">' + icon + '<h4>' + esc(name) + '</h4></div><div class="fw-card-value">' + esc(value || 'N/A') + '</div><div class="fw-card-sub">' + esc(truncate(sub||'', 120)) + '</div><div class="fw-score-bar"><div class="fw-score-fill" style="width:' + pct + '%;background:' + color + '"></div></div></div>';
+}
+
+// ==================== PAGE: RADAR ====================
+function renderRadar() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Radar — 4 Axe</h2><p>Analizeaza mai intai conversatiile de pe pagina Azi</p></div>' + renderAnalyzeButton('day');
+    var scores = a.axisScores || {};
+    var html = '<div class="radar-container"><canvas id="radarCanvas" class="radar-canvas" width="400" height="400"></canvas></div>';
+    // Axis detail cards
+    html += '<div class="stats-grid" style="margin-top:24px">';
+    html += axisDetailCard('Identitate', scores.identity, 'purple', a.identity);
+    html += axisDetailCard('Constiinta', scores.consciousness, 'cyan', a.consciousness);
+    html += axisDetailCard('Energie', scores.energy, 'amber', a.energy);
+    html += axisDetailCard('Directie', scores.direction, 'emerald', a.direction);
+    html += '</div>';
+    return html;
+}
+
+function axisDetailCard(name, score, color, data) {
+    var details = '';
+    if (data) Object.keys(data).forEach(function(k) { var v = data[k]; details += '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:4px">' + k + ': ' + esc(v.dominant || v.type || v.state || v.level || v.virtue || v.phase || '') + '</div>'; });
+    return '<div class="stat-card"><div class="stat-icon ' + color + '">' + IC.target + '</div><div><div class="stat-value">' + (score||0) + '</div><div class="stat-label">' + name + '</div>' + details + '</div></div>';
+}
+
+function drawRadarChart() {
+    var canvas = document.getElementById('radarCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var w = 400, h = 400, cx = w/2, cy = h/2, r = 150;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background rings
+    [0.25, 0.5, 0.75, 1].forEach(function(p) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        for (var i = 0; i < 4; i++) {
+            var angle = (Math.PI/2) * i - Math.PI/2;
+            var x = cx + Math.cos(angle) * r * p;
+            var y = cy + Math.sin(angle) * r * p;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.stroke();
+    });
+
+    // Axis lines
+    var labels = ['Identitate', 'Energie', 'Constiinta', 'Directie'];
+    var colors = ['#8B5CF6', '#F59E0B', '#06B6D4', '#10B981'];
+    for (var i = 0; i < 4; i++) {
+        var angle = (Math.PI/2) * i - Math.PI/2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
+        // Label
+        ctx.fillStyle = colors[i]; ctx.font = '500 11px Inter';
+        var lx = cx + Math.cos(angle) * (r + 20);
+        var ly = cy + Math.sin(angle) * (r + 20);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], lx, ly);
+    }
+
+    // Data polygon
+    var a = getAnalysis('day');
+    if (a && a.axisScores) {
+        var s = a.axisScores;
+        var vals = [s.identity/100, s.energy/100, s.consciousness/100, s.direction/100];
+        ctx.beginPath();
+        vals.forEach(function(v, i) {
+            var angle = (Math.PI/2) * i - Math.PI/2;
+            var x = cx + Math.cos(angle) * r * v;
+            var y = cy + Math.sin(angle) * r * v;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.2)'; ctx.fill();
+        ctx.strokeStyle = '#7C3AED'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Dots
+        vals.forEach(function(v, i) {
+            var angle = (Math.PI/2) * i - Math.PI/2;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(angle)*r*v, cy + Math.sin(angle)*r*v, 5, 0, Math.PI*2);
+            ctx.fillStyle = colors[i]; ctx.fill();
+        });
+    }
+}
+
+// ==================== PAGE: ARHETIPURI ====================
+function renderArhetipuri() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Arhetipuri</h2><p>Analizeaza conversatiile de pe pagina Azi pentru a vedea profilul arhetipal</p></div>';
+    var id = a.identity || {};
+    var jung = id.jung || {};
+    var pearson = id.pearson || {};
+    var mbti = id.mbti || {};
+    var hd = id.humanDesign || {};
+
+    var html = '<div class="analysis-hero"><div class="archetype-badge">' + IC.users + ' ' + esc(jung.dominant) + '</div>';
+    html += '<h2>' + esc(jung.dominant || '') + '</h2>';
+    html += '<p>' + esc(jung.interpretation || '') + '</p></div>';
+
+    html += '<div class="fw-grid">';
+    html += fwCard('Jung — Dominant', IC.users, 'var(--axis-identity)', jung.dominant, 'Secundar: ' + (jung.secondary||'N/A'), jung.score);
+    html += fwCard('Pearson', IC.users, 'var(--axis-identity)', pearson.archetype, 'Stadiu: ' + (pearson.stage||''), pearson.score);
+    html += fwCard('MBTI', IC.brain, 'var(--axis-identity)', mbti.type, 'Functie dominanta: ' + (mbti.dominant_function||''), mbti.confidence);
+    html += fwCard('Human Design', IC.zap, 'var(--axis-identity)', hd.type, 'Strategie: ' + (hd.strategy||''), hd.score);
+    html += '</div>';
+    return html;
+}
+
+// ==================== PAGE: SPIRALA ====================
+function renderSpirala() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Spirala Dinamica</h2><p>Analizeaza conversatiile pentru a vedea pozitia pe Spirala</p></div>';
+    var c = a.consciousness || {};
+    var spiral = c.spiral || {};
+    var maslow = c.maslow || {};
+    var kegan = c.kegan || {};
+
+    var levels = [
+        { name: 'Turquoise', color: 'var(--sp-turquoise)', label: 'Holistic' },
+        { name: 'Yellow', color: 'var(--sp-yellow)', label: 'Integral' },
+        { name: 'Green', color: 'var(--sp-green)', label: 'Comunitate' },
+        { name: 'Orange', color: 'var(--sp-orange)', label: 'Realizare' },
+        { name: 'Blue', color: 'var(--sp-blue)', label: 'Ordine' },
+        { name: 'Red', color: 'var(--sp-red)', label: 'Putere' },
+        { name: 'Purple', color: 'var(--sp-purple)', label: 'Tribal' },
+        { name: 'Beige', color: 'var(--sp-beige)', label: 'Supravietuire' },
+    ];
+    var dom = (spiral.dominant || '').toLowerCase();
+
+    var html = '<div class="card" style="margin-bottom:24px;padding:24px"><h3 style="margin-bottom:16px">Pozitia pe Spirala Dinamica</h3>';
+    html += '<div class="spiral-bars">';
+    levels.forEach(function(l) {
+        var isDom = dom.indexOf(l.name.toLowerCase()) !== -1;
+        var pct = isDom ? Math.round((spiral.score||0.7)*100) : Math.round(Math.random()*30+5);
+        html += '<div class="spiral-bar' + (isDom ? ' dominant' : '') + '" style="' + (isDom ? 'border-color:'+l.color : '') + '">';
+        html += '<div class="spiral-bar-label" style="color:' + l.color + '">' + l.label + '</div>';
+        html += '<div class="spiral-bar-track"><div class="spiral-bar-fill" style="width:' + pct + '%;background:' + l.color + '">' + (isDom ? pct + '%' : '') + '</div></div>';
+        html += '</div>';
+    });
+    html += '</div></div>';
+
+    // Maslow
+    var mLevels = ['Transcendenta', 'Auto-actualizare', 'Stima', 'Apartenenta', 'Siguranta', 'Fiziologic'];
+    var mColors = ['#7C3AED', '#8B5CF6', '#A78BFA', '#C4B5FD', '#DDD6FE', '#EDE9FE'];
+    var mDom = (maslow.level || '').toLowerCase();
+    html += '<div class="card" style="margin-bottom:24px;padding:24px"><h3 style="margin-bottom:16px">Piramida Maslow</h3>';
+    html += '<div class="maslow-pyramid">';
+    mLevels.forEach(function(l, i) {
+        var w = 40 + i * 10;
+        var isActive = mDom.indexOf(l.toLowerCase().slice(0,4)) !== -1;
+        html += '<div class="maslow-level' + (isActive ? ' active' : '') + '" style="width:' + w + '%;background:' + (isActive ? mColors[i] : 'rgba(255,255,255,0.04)') + '">' + l + '</div>';
+    });
+    html += '</div></div>';
+
+    // Kegan
+    html += '<div class="fw-grid">';
+    html += fwCard('Kegan', IC.trendUp, 'var(--axis-consciousness)', 'Stadiu ' + (kegan.stage||'?') + ': ' + (kegan.label||''), (kegan.evidence||[]).join('. '), (kegan.stage||3)/5);
+    html += fwCard('Maslow', IC.trendUp, 'var(--axis-consciousness)', maslow.level, 'Nevoie nesatisfacuta: ' + (maslow.unmet||''), maslow.score);
+    html += fwCard('Spirala', IC.trendUp, 'var(--axis-consciousness)', spiral.dominant, (spiral.evidence||[]).join('. '), spiral.score);
+    html += '</div>';
+    return html;
+}
+
+// ==================== PAGE: CALATORIA ====================
+function renderCalatoria() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Calatoria Eroului</h2><p>Analizeaza conversatiile pentru a vedea etapa ta pe Hero\'s Journey</p></div>';
+    var camp = (a.direction || {}).campbell || {};
+    var stages = ['Lumea Obisnuita','Chemarea','Refuzul','Mentorul','Pragul','Probe si Aliati','Apropierea','Incercarea','Recompensa','Drumul Inapoi','Reinvierea','Intoarcerea'];
+    var currentStage = (camp.stage || 1) - 1;
+
+    var html = '<div style="text-align:center;margin-bottom:24px"><div class="journey-circle">';
+    stages.forEach(function(s, i) {
+        var angle = (Math.PI * 2 / 12) * i - Math.PI / 2;
+        var radius = 130;
+        var x = 160 + Math.cos(angle) * radius - 18;
+        var y = 160 + Math.sin(angle) * radius - 18;
+        var cls = i === currentStage ? 'current' : i < currentStage ? 'past' : '';
+        html += '<div class="journey-stage ' + cls + '" style="left:' + x + 'px;top:' + y + 'px" title="' + s + '">' + (i+1) + '</div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="card" style="padding:24px;text-align:center;margin-bottom:16px"><h3>Etapa ' + (currentStage+1) + ': ' + stages[currentStage] + '</h3>';
+    html += '<p style="color:var(--text-secondary);margin-top:8px">' + esc((camp.evidence||[]).join('. ')) + '</p>';
+    html += '<div style="margin-top:16px;padding:12px;background:var(--accent-glow);border-radius:var(--radius-md)"><strong style="color:var(--accent)">Urmatoarea etapa:</strong> ' + esc(camp.nextStage || stages[Math.min(currentStage+1, 11)]) + '</div></div>';
+    return html;
+}
+
+// ==================== PAGE: IKIGAI ====================
+function renderIkigai() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Ikigai</h2><p>Analizeaza conversatiile pentru a vedea echilibrul Ikigai</p></div>';
+    var ik = (a.direction || {}).ikigai || {};
+
+    var html = '<div style="text-align:center">';
+    // Circles visualization
+    html += '<div class="ikigai-container">';
+    html += '<div class="ikigai-circle" style="background:var(--axis-identity);top:20px;left:30px"></div>';
+    html += '<div class="ikigai-circle" style="background:var(--axis-consciousness);top:20px;right:30px"></div>';
+    html += '<div class="ikigai-circle" style="background:var(--axis-energy);bottom:20px;right:30px"></div>';
+    html += '<div class="ikigai-circle" style="background:var(--axis-direction);bottom:20px;left:30px"></div>';
+    html += '<div class="ikigai-label" style="top:5px;left:50%;transform:translateX(-50%);color:var(--axis-identity)">Ce iubesti: ' + (ik.love||0) + '</div>';
+    html += '<div class="ikigai-label" style="right:0;top:50%;transform:translateY(-50%);color:var(--axis-consciousness)">Ce stii: ' + (ik.skill||0) + '</div>';
+    html += '<div class="ikigai-label" style="bottom:5px;left:50%;transform:translateX(-50%);color:var(--axis-energy)">Ce plateste: ' + (ik.payment||0) + '</div>';
+    html += '<div class="ikigai-label" style="left:0;top:50%;transform:translateY(-50%);color:var(--axis-direction)">Nevoia lumii: ' + (ik.worldNeed||0) + '</div>';
+    html += '<div class="ikigai-center">IKIGAI</div>';
+    html += '</div></div>';
+
+    // Score bars
+    html += '<div class="card" style="padding:24px;margin-top:24px">';
+    var bars = [
+        { label: 'Ce iubesti', value: ik.love||0, color: 'var(--axis-identity)' },
+        { label: 'Ce stii', value: ik.skill||0, color: 'var(--axis-consciousness)' },
+        { label: 'Ce plateste', value: ik.payment||0, color: 'var(--axis-energy)' },
+        { label: 'Nevoia lumii', value: ik.worldNeed||0, color: 'var(--axis-direction)' },
+    ];
+    bars.forEach(function(b) {
+        html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:100px;font-size:0.8rem;color:var(--text-secondary);text-align:right">' + b.label + '</div>';
+        html += '<div style="flex:1;height:24px;background:rgba(255,255,255,0.04);border-radius:4px;overflow:hidden"><div style="height:100%;width:' + b.value + '%;background:' + b.color + ';border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:0.7rem;font-weight:600;color:#fff">' + b.value + '</div></div></div>';
+    });
+    if (ik.overlap) html += '<div style="margin-top:12px;font-size:0.85rem;color:var(--text-secondary)">Overlap dominant: <strong style="color:var(--accent)">' + esc(ik.overlap) + '</strong></div>';
+    html += '</div>';
+    return html;
+}
+
+// ==================== PAGE: STOIC ====================
+var STOIC_QUOTES = [
+    { author: 'Marcus Aurelius', text: 'Nu ceea ce ti se intampla te defineste, ci cum raspunzi.' },
+    { author: 'Seneca', text: 'Suferim mai mult in imaginatie decat in realitate.' },
+    { author: 'Epictetus', text: 'Nu evenimentele ne tulbura, ci judecatile noastre despre ele.' },
+    { author: 'Marcus Aurelius', text: 'Fericirea vietii tale depinde de calitatea gandurilor tale.' },
+    { author: 'Seneca', text: 'Nu e ca nu indraznim pentru ca lucrurile sunt dificile, ci sunt dificile pentru ca nu indraznim.' },
+    { author: 'Epictetus', text: 'Incepe unde esti. Foloseste ce ai. Fa ce poti.' },
+    { author: 'Marcus Aurelius', text: 'Cea mai buna razbunare este sa nu fii ca cel care te-a ranit.' },
+    { author: 'Seneca', text: 'Viata e lunga daca stii sa o folosesti.' },
+];
+
+function renderStoic() {
+    var a = getAnalysis('day');
+    if (!a) return '<div class="analysis-hero"><h2>Jurnal Stoic</h2><p>Analizeaza conversatiile pentru reflectia stoica zilnica</p></div>';
+    var stoic = (a.direction || {}).stoicism || {};
+    var quote = STOIC_QUOTES[Math.floor(Math.random() * STOIC_QUOTES.length)];
+
+    var html = '<div class="card" style="padding:24px;margin-bottom:16px;border-color:rgba(124,58,237,0.3);background:linear-gradient(135deg,rgba(124,58,237,0.08),transparent)">';
+    html += '<div style="font-size:1.1rem;font-style:italic;line-height:1.7;color:var(--text)">"' + quote.text + '"</div>';
+    html += '<div style="margin-top:8px;font-size:0.8rem;color:var(--accent)">— ' + quote.author + '</div></div>';
+
+    // Virtue badge
+    html += '<div style="text-align:center;margin-bottom:24px"><span style="display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:var(--accent-glow);border:1px solid rgba(124,58,237,0.3);border-radius:24px;font-weight:600;color:var(--accent)">' + IC.shield + ' Virtutea zilei: ' + esc(stoic.virtue || 'N/A') + '</span></div>';
+
+    // Two columns
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
+    // Controlled
+    html += '<div class="card" style="padding:20px"><h4 style="color:var(--success-light);margin-bottom:12px;display:flex;align-items:center;gap:8px">' + IC.check + ' Ce am controlat</h4>';
+    html += '<div class="evidence-list">';
+    (stoic.controlled || []).forEach(function(c) { html += '<div class="evidence-item">' + esc(c) + '</div>'; });
+    html += '</div></div>';
+    // Uncontrolled
+    html += '<div class="card" style="padding:20px"><h4 style="color:var(--danger);margin-bottom:12px;display:flex;align-items:center;gap:8px">' + IC.x + ' Ce NU am controlat</h4>';
+    html += '<div class="evidence-list">';
+    (stoic.uncontrolled || []).forEach(function(c) { html += '<div class="evidence-item">' + esc(c) + '</div>'; });
+    html += '</div></div>';
+    html += '</div>';
+
+    // Insight
+    if (stoic.insight) {
+        html += '<div class="card" style="padding:20px;margin-top:16px"><h4 style="margin-bottom:8px;display:flex;align-items:center;gap:8px">' + IC.info + ' Reflectie</h4>';
+        html += '<p style="font-size:0.9rem;line-height:1.7;color:var(--text-secondary)">' + esc(stoic.insight) + '</p></div>';
+    }
+    return html;
+}
+
+// ==================== PAGE: EVOLUTIE ====================
+function renderEvolutie() {
+    var periods = ['day', 'week', 'month', 'quarter', 'year'];
+    var labels = { day: 'Zi', week: 'Saptamana', month: 'Luna', quarter: 'Trimestru', year: 'An' };
+
+    var html = '<div class="filter-row">';
+    periods.forEach(function(p) {
+        html += '<button class="filter-btn' + (STATE.selectedPeriod === p ? ' active' : '') + '" onclick="STATE.selectedPeriod=\'' + p + '\';render()">' + labels[p] + '</button>';
+    });
+    html += '</div>';
+
+    var a = getAnalysis(STATE.selectedPeriod);
+    var convs = getConversationsForPeriod(STATE.selectedPeriod);
+
+    if (!a) {
+        html += '<div style="text-align:center;padding:32px"><p style="color:var(--text-secondary);margin-bottom:8px">' + convs.length + ' conversatii in ' + labels[STATE.selectedPeriod].toLowerCase() + '</p>';
+        html += renderAnalyzeButton(STATE.selectedPeriod);
+        html += '</div>';
+        return html;
+    }
+
+    var scores = a.axisScores || {};
+    html += '<div class="stats-grid">';
+    html += '<div class="stat-card"><div class="stat-icon purple">' + IC.users + '</div><div><div class="stat-value">' + (scores.identity||0) + '</div><div class="stat-label">Identitate</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon cyan">' + IC.brain + '</div><div><div class="stat-value">' + (scores.consciousness||0) + '</div><div class="stat-label">Constiinta</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon amber">' + IC.zap + '</div><div><div class="stat-value">' + (scores.energy||0) + '</div><div class="stat-label">Energie</div></div></div>';
+    html += '<div class="stat-card"><div class="stat-icon emerald">' + IC.map + '</div><div><div class="stat-value">' + (scores.direction||0) + '</div><div class="stat-label">Directie</div></div></div>';
+    html += '</div>';
+
+    html += '<div class="card" style="padding:20px"><h4 style="margin-bottom:12px">Sinteza ' + labels[STATE.selectedPeriod] + '</h4>';
+    html += '<p style="font-size:0.9rem;line-height:1.7;color:var(--text-secondary)">' + esc(a.synthesis || '') + '</p></div>';
+
+    html += '<div style="text-align:center;margin-top:16px"><button class="btn btn-secondary btn-sm" onclick="analyzeWithClaude(\'' + STATE.selectedPeriod + '\')">' + IC.refresh + ' Re-analizeaza</button></div>';
+    return html;
+}
+
+// ==================== PAGE: SETARI ====================
+function renderSetari() {
+    var html = '<div class="settings-section"><h4>' + IC.key + ' Chei API</h4>';
+    html += '<div class="settings-row"><span>OMI Developer API</span><span style="font-family:monospace;font-size:0.8rem">' + (STATE.omiKey ? STATE.omiKey.substring(0,12)+'...' : 'N/A') + '</span></div>';
+    html += '<div class="settings-row"><span>Anthropic API (Claude)</span><span style="font-family:monospace;font-size:0.8rem">' + (STATE.claudeKey ? STATE.claudeKey.substring(0,12)+'...' : 'N/A') + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="settings-section"><h4>' + IC.database + ' Date & Cache</h4>';
+    html += '<div class="settings-row"><span>Conversatii OMI</span><span>' + STATE.conversations.length + '</span></div>';
+    html += '<div class="settings-row"><span>Analize cached</span><span>' + Object.keys(STATE.analyses).length + '</span></div>';
+    html += '<div style="display:flex;gap:8px;margin-top:12px">';
+    html += '<button class="btn btn-secondary btn-sm" onclick="refreshOmiData()">' + IC.refresh + ' Reincarca OMI</button>';
+    html += '<button class="btn btn-danger btn-sm" onclick="if(confirm(\'Stergi toate analizele cached?\')){STATE.analyses={};STATE.analysisCacheTs={};saveAnalysisCache();render();showToast(\'Cache sters\',\'success\')}">Sterge analize</button>';
+    html += '</div></div>';
+
+    html += '<div class="settings-section"><h4>' + IC.download + ' Export</h4>';
+    html += '<button class="btn btn-secondary btn-sm" onclick="exportPsyche()">' + IC.download + ' Exporta analize JSON</button></div>';
+
+    html += '<div class="settings-section"><h4>' + IC.info + ' Despre</h4>';
+    html += '<div class="settings-row"><span>Aplicatie</span><span>CONTINUUM PSYCHE v1.0</span></div>';
+    html += '<div class="settings-row"><span>Framework-uri</span><span>14 (4 axe)</span></div>';
+    html += '<div class="settings-row"><span>AI Engine</span><span>Claude (Anthropic)</span></div>';
+    html += '</div>';
+    return html;
+}
+
+function exportPsyche() {
+    var data = { exportDate: new Date().toISOString(), analyses: STATE.analyses };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'psyche-export-' + todayKey() + '.json'; a.click();
+    showToast('Export descarcat', 'success');
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function() {
+    var omiKey = localStorage.getItem('psyche_omi_key');
+    var claudeKey = localStorage.getItem('psyche_claude_key');
+    if (omiKey && claudeKey) {
+        STATE.omiKey = omiKey;
+        STATE.claudeKey = claudeKey;
+        loadCache();
+        showScreen('screenApp');
+        buildMenu();
+        if (Date.now() - STATE.cacheTs.conversations > CACHE_TTL_OMI) {
+            refreshOmiData();
+        } else {
+            render();
+        }
+    } else {
+        showScreen('screenAuth');
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'authClaudeKey') loginPsyche();
+});
+</script>
+</body>
+</html>

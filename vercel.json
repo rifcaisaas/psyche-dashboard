@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/omi-api/:path*", "destination": "https://api.omi.me/:path*" },
+    { "source": "/claude-api/:path*", "destination": "/api/claude-proxy" }
+  ]
+}
